@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Keith D. Hagood II | Implementation Consultant & Storyteller</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+  :root {
+    --blue:#0066cc; --dark:#0a0f1e; --card:#111827; --border:#1e2d45;
+    --text:#e2e8f0; --muted:#94a3b8; --accent:#38bdf8; --green:#22c55e;
+    --gold:#f59e0b; --purple:#a78bfa;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{background:var(--dark);color:var(--text);font-family:'Segoe UI',Arial,sans-serif;overflow-x:hidden;}
+
+  /* NAV */
+  nav{position:fixed;top:0;width:100%;z-index:100;background:rgba(10,15,30,0.93);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);padding:0 2rem;display:flex;justify-content:space-between;align-items:center;height:60px;}
+  .nav-logo{font-size:.95rem;font-weight:800;color:var(--accent);letter-spacing:1px;}
+  .nav-links{display:flex;gap:1.6rem;}
+  .nav-links a{color:var(--muted);text-decoration:none;font-size:.82rem;transition:color .2s;}
+  .nav-links a:hover{color:var(--accent);}
+
+  /* HERO */
+  .hero{min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:80px 2rem 2rem;background:radial-gradient(ellipse 80% 55% at 50% 25%,rgba(0,102,204,0.2) 0%,transparent 70%);position:relative;overflow:hidden;}
+  .hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%230066cc' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/svg%3E");}
+  .hero-badges{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-bottom:1.5rem;}
+  .hero-badge{display:inline-block;padding:.35rem .9rem;border-radius:50px;font-size:.75rem;font-weight:600;letter-spacing:.5px;}
+  .badge-sap{background:rgba(0,102,204,0.2);border:1px solid rgba(0,102,204,0.4);color:var(--accent);}
+  .badge-media{background:rgba(245,158,11,0.15);border:1px solid rgba(245,158,11,0.35);color:var(--gold);}
+  .badge-data{background:rgba(167,139,250,0.15);border:1px solid rgba(167,139,250,0.35);color:var(--purple);}
+  .hero h1{font-size:clamp(2.2rem,5vw,3.8rem);font-weight:800;line-height:1.1;margin-bottom:.8rem;}
+  .hero h1 span{color:var(--accent);}
+  .hero-tagline{font-size:1.05rem;color:var(--gold);font-style:italic;margin-bottom:.8rem;font-weight:500;}
+  .hero-sub{font-size:.95rem;color:var(--muted);max-width:620px;margin:0 auto 2.5rem;line-height:1.75;}
+  .hero-btns{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;}
+  .btn-primary{background:var(--blue);color:#fff;padding:.75rem 2rem;border-radius:8px;text-decoration:none;font-weight:600;font-size:.88rem;transition:all .2s;border:2px solid var(--blue);}
+  .btn-primary:hover{background:#0052a3;}
+  .btn-outline{background:transparent;color:var(--accent);padding:.75rem 2rem;border-radius:8px;text-decoration:none;font-weight:600;font-size:.88rem;border:2px solid var(--accent);transition:all .2s;}
+  .btn-outline:hover{background:rgba(56,189,248,0.1);}
+  .btn-gold{background:transparent;color:var(--gold);padding:.75rem 2rem;border-radius:8px;text-decoration:none;font-weight:600;font-size:.88rem;border:2px solid var(--gold);transition:all .2s;}
+  .btn-gold:hover{background:rgba(245,158,11,0.1);}
+
+  /* METRICS BAR */
+  .metrics-bar{background:var(--card);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:2rem;}
+  .metrics-grid{display:flex;justify-content:center;gap:2.5rem;flex-wrap:wrap;max-width:1000px;margin:0 auto;}
+  .metric-item{text-align:center;}
+  .metric-num{font-size:2rem;font-weight:800;line-height:1;}
+  .metric-label{font-size:.72rem;color:var(--muted);margin-top:.3rem;letter-spacing:.5px;}
+  .m-blue{color:var(--accent);}
+  .m-gold{color:var(--gold);}
+  .m-purple{color:var(--purple);}
+  .m-green{color:var(--green);}
+
+  /* SECTIONS */
+  section{padding:5rem 2rem;}
+  .container{max-width:1100px;margin:0 auto;}
+  .section-tag{font-size:.78rem;letter-spacing:2px;font-weight:700;margin-bottom:.5rem;}
+  .tag-blue{color:var(--accent);}
+  .tag-gold{color:var(--gold);}
+  .tag-purple{color:var(--purple);}
+  .section-title{font-size:clamp(1.6rem,3vw,2.2rem);font-weight:800;margin-bottom:.6rem;}
+  .section-sub{color:var(--muted);font-size:.93rem;max-width:600px;line-height:1.75;margin-bottom:3rem;}
+
+  /* PILLARS */
+  .pillars-section{background:var(--dark);}
+  .pillars-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;}
+  .pillar-card{border-radius:16px;padding:2.2rem 1.8rem;position:relative;overflow:hidden;transition:transform .2s;}
+  .pillar-card:hover{transform:translateY(-5px);}
+  .pillar-sap{background:linear-gradient(135deg,rgba(0,102,204,0.2),rgba(0,102,204,0.05));border:1px solid rgba(0,102,204,0.3);}
+  .pillar-media{background:linear-gradient(135deg,rgba(245,158,11,0.2),rgba(245,158,11,0.05));border:1px solid rgba(245,158,11,0.3);}
+  .pillar-data{background:linear-gradient(135deg,rgba(167,139,250,0.2),rgba(167,139,250,0.05));border:1px solid rgba(167,139,250,0.3);}
+  .pillar-icon{font-size:2.5rem;margin-bottom:1rem;}
+  .pillar-title{font-size:1.1rem;font-weight:800;margin-bottom:.5rem;}
+  .pillar-sub{font-size:.82rem;color:var(--muted);line-height:1.65;margin-bottom:1rem;}
+  .pillar-list{list-style:none;display:flex;flex-direction:column;gap:.4rem;}
+  .pillar-list li{font-size:.8rem;color:#cbd5e1;padding-left:1.2rem;position:relative;}
+  .pillar-list li::before{content:'→';position:absolute;left:0;font-size:.75rem;}
+  .pillar-list li.blue::before{color:var(--accent);}
+  .pillar-list li.gold::before{color:var(--gold);}
+  .pillar-list li.purple::before{color:var(--purple);}
+  .pillar-connect{margin-top:1.5rem;font-size:.78rem;font-style:italic;color:var(--muted);padding-top:1rem;border-top:1px solid rgba(255,255,255,0.07);}
+
+  /* STORY */
+  .story-section{background:var(--card);}
+  .timeline{position:relative;padding-left:2rem;}
+  .timeline::before{content:'';position:absolute;left:8px;top:0;bottom:0;width:2px;background:linear-gradient(to bottom,var(--blue),var(--gold),var(--purple));}
+  .timeline-item{position:relative;padding:0 0 2.5rem 2rem;}
+  .tl-dot{position:absolute;left:-1.75rem;top:5px;width:13px;height:13px;border-radius:50%;border:2px solid var(--dark);}
+  .dot-blue{background:var(--accent);}
+  .dot-gold{background:var(--gold);}
+  .dot-purple{background:var(--purple);}
+  .dot-green{background:var(--green);}
+  .tl-year{font-size:.72rem;font-weight:700;letter-spacing:1px;margin-bottom:.3rem;}
+  .tl-title{font-weight:700;font-size:1rem;margin-bottom:.2rem;}
+  .tl-co{color:var(--muted);font-size:.83rem;margin-bottom:.5rem;}
+  .tl-desc{font-size:.87rem;color:#cbd5e1;line-height:1.65;}
+  .tl-tags{display:flex;gap:.35rem;flex-wrap:wrap;margin-top:.6rem;}
+  .tag{padding:.2rem .6rem;border-radius:50px;font-size:.7rem;}
+  .tag-b{background:rgba(0,102,204,0.15);border:1px solid rgba(0,102,204,0.3);color:var(--accent);}
+  .tag-g{background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.3);color:var(--gold);}
+  .tag-p{background:rgba(167,139,250,0.12);border:1px solid rgba(167,139,250,0.3);color:var(--purple);}
+  .tag-gr{background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.3);color:var(--green);}
+
+  /* MEDIA SECTION */
+  .media-section{background:linear-gradient(135deg,#0a0f1e 0%,#0f1929 50%,#0a1120 100%);border-top:1px solid rgba(245,158,11,0.15);border-bottom:1px solid rgba(245,158,11,0.15);}
+  .media-grid{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:center;}
+  .podcast-visual{background:linear-gradient(135deg,rgba(245,158,11,0.1),rgba(245,158,11,0.03));border:1px solid rgba(245,158,11,0.25);border-radius:20px;padding:2.5rem;text-align:center;}
+  .podcast-logo{font-size:4rem;margin-bottom:1rem;}
+  .podcast-name{font-size:1.6rem;font-weight:800;color:var(--gold);margin-bottom:.4rem;}
+  .podcast-tagline{font-size:.88rem;color:var(--muted);font-style:italic;margin-bottom:1.5rem;line-height:1.6;}
+  .waveform{display:flex;align-items:flex-end;justify-content:center;gap:3px;height:50px;margin:1.2rem 0;}
+  .wave-bar{width:5px;border-radius:3px;background:var(--gold);animation:wave 1.2s ease-in-out infinite;}
+  .wave-bar:nth-child(2){animation-delay:.1s;height:30%;}
+  .wave-bar:nth-child(3){animation-delay:.2s;height:70%;}
+  .wave-bar:nth-child(4){animation-delay:.3s;height:45%;}
+  .wave-bar:nth-child(5){animation-delay:.4s;height:90%;}
+  .wave-bar:nth-child(6){animation-delay:.5s;height:60%;}
+  .wave-bar:nth-child(7){animation-delay:.6s;height:35%;}
+  .wave-bar:nth-child(8){animation-delay:.7s;height:80%;}
+  .wave-bar:nth-child(9){animation-delay:.8s;height:50%;}
+  .wave-bar:nth-child(10){animation-delay:.9s;height:25%;}
+  .wave-bar:nth-child(11){animation-delay:1s;height:65%;}
+  .wave-bar:nth-child(12){animation-delay:1.1s;height:40%;}
+  @keyframes wave{0%,100%{transform:scaleY(1);}50%{transform:scaleY(1.8);}}
+  .media-skills{display:flex;flex-direction:column;gap:1rem;}
+  .media-skill-card{background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:12px;padding:1.2rem 1.5rem;}
+  .ms-title{font-weight:700;font-size:.88rem;margin-bottom:.3rem;color:var(--gold);}
+  .ms-text{font-size:.82rem;color:var(--muted);line-height:1.6;}
+  .ms-badge{display:inline-block;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.25);color:var(--gold);padding:.15rem .5rem;border-radius:4px;font-size:.68rem;margin-top:.4rem;font-weight:600;}
+
+  /* CHARTS */
+  .charts-section{background:var(--dark);}
+  .charts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:1.5rem;}
+  .chart-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.8rem;position:relative;overflow:hidden;}
+  .chart-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+  .cc-blue::before{background:linear-gradient(to right,var(--blue),var(--accent));}
+  .cc-gold::before{background:linear-gradient(to right,#b45309,var(--gold));}
+  .cc-purple::before{background:linear-gradient(to right,#6d28d9,var(--purple));}
+  .cc-green::before{background:linear-gradient(to right,#059669,var(--green));}
+  .chart-title{font-size:.9rem;font-weight:700;margin-bottom:.25rem;}
+  .chart-sub{font-size:.76rem;color:var(--muted);margin-bottom:1.2rem;}
+  .chart-wrap{position:relative;height:210px;}
+
+  /* DATA ROADMAP */
+  .data-section{background:linear-gradient(135deg,#0a0f1e 0%,#100a1f 50%,#0a0f1e 100%);border-top:1px solid rgba(167,139,250,0.15);border-bottom:1px solid rgba(167,139,250,0.15);}
+  .roadmap-track{position:relative;margin-top:2rem;}
+  .roadmap-line{position:absolute;top:28px;left:0;right:0;height:2px;background:linear-gradient(to right,var(--blue),var(--gold),var(--purple));z-index:0;}
+  .roadmap-steps{display:flex;justify-content:space-between;position:relative;z-index:1;}
+  .rm-step{flex:1;text-align:center;padding:0 .5rem;}
+  .rm-dot{width:56px;height:56px;border-radius:50%;margin:0 auto 1rem;display:flex;align-items:center;justify-content:center;font-size:1.5rem;border:2px solid;}
+  .rm-active{background:rgba(0,102,204,0.3);border-color:var(--accent);}
+  .rm-next{background:rgba(245,158,11,0.2);border-color:var(--gold);}
+  .rm-future{background:rgba(167,139,250,0.15);border-color:var(--purple);}
+  .rm-title{font-size:.8rem;font-weight:700;margin-bottom:.3rem;}
+  .rm-title.t-blue{color:var(--accent);}
+  .rm-title.t-gold{color:var(--gold);}
+  .rm-title.t-purple{color:var(--purple);}
+  .rm-desc{font-size:.72rem;color:var(--muted);line-height:1.5;}
+  .rm-status{display:inline-block;padding:.18rem .5rem;border-radius:4px;font-size:.65rem;font-weight:700;letter-spacing:.5px;margin-top:.4rem;}
+  .st-now{background:rgba(34,197,94,0.2);color:var(--green);border:1px solid rgba(34,197,94,0.3);}
+  .st-next{background:rgba(245,158,11,0.15);color:var(--gold);border:1px solid rgba(245,158,11,0.3);}
+  .st-future{background:rgba(167,139,250,0.12);color:var(--purple);border:1px solid rgba(167,139,250,0.3);}
+
+  /* SKILLS */
+  .skills-section{background:var(--card);}
+  .skills-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:1.2rem;}
+  .skill-cat-card{background:var(--dark);border:1px solid var(--border);border-radius:12px;padding:1.5rem;}
+  .skill-cat-title{font-size:.83rem;font-weight:700;margin-bottom:1rem;}
+  .skill-bar{margin-bottom:.85rem;}
+  .skill-name{display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:.3rem;}
+  .skill-name span:last-child{color:var(--muted);}
+  .bar-bg{background:rgba(255,255,255,0.07);border-radius:50px;height:6px;}
+  .bar-fill{height:6px;border-radius:50px;width:0;transition:width 1.5s ease;}
+  .bar-blue{background:linear-gradient(to right,var(--blue),var(--accent));}
+  .bar-gold{background:linear-gradient(to right,#b45309,var(--gold));}
+  .bar-purple{background:linear-gradient(to right,#6d28d9,var(--purple));}
+  .bar-green{background:linear-gradient(to right,#059669,var(--green));}
+
+  /* PROJECTS */
+  .projects-section{background:var(--dark);}
+  .projects-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.5rem;}
+  .project-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.8rem;transition:transform .2s,border-color .2s;}
+  .project-card:hover{transform:translateY(-4px);}
+  .pc-sap:hover{border-color:var(--blue);}
+  .pc-media:hover{border-color:var(--gold);}
+  .pc-data:hover{border-color:var(--purple);}
+  .proj-type{font-size:.68rem;font-weight:700;letter-spacing:1px;margin-bottom:.6rem;}
+  .pt-sap{color:var(--accent);}
+  .pt-media{color:var(--gold);}
+  .pt-data{color:var(--purple);}
+  .proj-icon{font-size:1.8rem;margin-bottom:.8rem;}
+  .proj-title{font-weight:700;font-size:.98rem;margin-bottom:.35rem;}
+  .proj-scope{color:var(--muted);font-size:.8rem;margin-bottom:.8rem;}
+  .proj-result{border-radius:8px;padding:.6rem .9rem;font-size:.8rem;margin-bottom:.8rem;}
+  .pr-sap{background:rgba(0,102,204,0.1);border:1px solid rgba(0,102,204,0.25);color:#93c5fd;}
+  .pr-sap strong{display:block;font-size:.68rem;color:var(--accent);letter-spacing:.5px;margin-bottom:.1rem;}
+  .pr-media{background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.25);color:#fcd34d;}
+  .pr-media strong{display:block;font-size:.68rem;color:var(--gold);letter-spacing:.5px;margin-bottom:.1rem;}
+  .pr-data{background:rgba(167,139,250,0.1);border:1px solid rgba(167,139,250,0.25);color:#c4b5fd;}
+  .pr-data strong{display:block;font-size:.68rem;color:var(--purple);letter-spacing:.5px;margin-bottom:.1rem;}
+
+  /* METHODOLOGY */
+  .method-section{background:var(--card);}
+  .phases-wrap{display:flex;gap:.5rem;overflow-x:auto;padding-bottom:1rem;}
+  .phase-step{flex:0 0 155px;background:var(--dark);border:1px solid var(--border);border-radius:12px;padding:1.3rem 1rem;text-align:center;transition:all .2s;cursor:default;}
+  .phase-step:hover{border-color:var(--blue);background:rgba(0,102,204,0.08);}
+  .phase-num{font-size:.68rem;color:var(--muted);letter-spacing:1px;margin-bottom:.4rem;}
+  .phase-icon{font-size:1.5rem;margin-bottom:.4rem;}
+  .phase-name{font-weight:700;font-size:.85rem;margin-bottom:.3rem;color:var(--accent);}
+  .phase-desc{font-size:.7rem;color:var(--muted);line-height:1.5;}
+
+  /* CONTACT */
+  .contact-section{background:var(--dark);}
+  .contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:start;}
+  .contact-item{display:flex;align-items:center;gap:1rem;margin-bottom:1rem;}
+  .c-icon{width:42px;height:42px;background:rgba(0,102,204,0.15);border:1px solid rgba(0,102,204,0.3);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;}
+  .c-text label{display:block;font-size:.7rem;color:var(--muted);margin-bottom:.1rem;}
+  .c-text span{font-size:.88rem;font-weight:500;}
+  .value-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:2rem;}
+  .vc-title{font-size:.9rem;font-weight:700;margin-bottom:1.2rem;}
+  .vc-row{display:flex;align-items:flex-start;gap:.8rem;margin-bottom:.9rem;}
+  .vc-check{color:var(--green);font-size:1rem;flex-shrink:0;}
+  .vc-text strong{display:block;font-size:.85rem;margin-bottom:.1rem;}
+  .vc-text span{font-size:.78rem;color:var(--muted);}
+
+  footer{background:#060a13;border-top:1px solid var(--border);text-align:center;padding:2rem;font-size:.8rem;color:var(--muted);}
+  .fade-up{opacity:0;transform:translateY(28px);transition:opacity .6s ease,transform .6s ease;}
+  .fade-up.visible{opacity:1;transform:translateY(0);}
+
+  @media(max-width:768px){
+    .nav-links{display:none;}
+    .pillars-grid{grid-template-columns:1fr;}
+    .media-grid{grid-template-columns:1fr;}
+    .contact-grid{grid-template-columns:1fr;}
+    .roadmap-steps{flex-direction:column;gap:1rem;}
+    .roadmap-line{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">KH²</div>
+  <div class="nav-links">
+    <a href="#pillars">My Edge</a>
+    <a href="#story">Journey</a>
+    <a href="#media">Media</a>
+    <a href="#impact">Impact</a>
+    <a href="#roadmap">Roadmap</a>
+    <a href="#projects">Work</a>
+    <a href="#contact">Connect</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="fade-up">
+    <div class="hero-badges">
+      <span class="hero-badge badge-sap">⚙️ SAP CERTIFIED CONSULTANT</span>
+      <span class="hero-badge badge-media">🎙️ PODCAST PRODUCER · iHEART MEDIA</span>
+      <span class="hero-badge badge-data">📊 ASPIRING DATA PROFESSIONAL</span>
+    </div>
+    <h1>Keith D. <span>Hagood II</span></h1>
+    <p class="hero-tagline">"Where Systems Meet Stories — and Data Tells the Truth"</p>
+    <p class="hero-sub">SAP S/4HANA Implementation Consultant with a rare combination: enterprise system expertise, media production credentials, and a deep drive toward data. I don't just configure systems — I communicate their value and engineer their insights.</p>
+    <div class="hero-btns">
+      <a href="#projects" class="btn-primary">My Work</a>
+      <a href="#media" class="btn-gold">Deploy Ready Podcast</a>
+      <a href="#contact" class="btn-outline">Let's Connect</a>
+    </div>
+  </div>
+</section>
+
+<!-- METRICS BAR -->
+<div class="metrics-bar">
+  <div class="metrics-grid">
+    <div class="metric-item fade-up"><div class="metric-num m-blue" id="c1">0+</div><div class="metric-label">USERS IMPACTED</div></div>
+    <div class="metric-item fade-up"><div class="metric-num m-green" id="c2">0%</div><div class="metric-label">USER ADOPTION RATE</div></div>
+    <div class="metric-item fade-up"><div class="metric-num m-blue" id="c3">0%</div><div class="metric-label">DATA MIGRATION ACCURACY</div></div>
+    <div class="metric-item fade-up"><div class="metric-num m-gold" id="c4">0+</div><div class="metric-label">MEDIA PRODUCTIONS</div></div>
+    <div class="metric-item fade-up"><div class="metric-num m-gold" id="c5">0M+</div><div class="metric-label">CONTENT VIEWS ENABLED</div></div>
+    <div class="metric-item fade-up"><div class="metric-num m-purple" id="c6">0</div><div class="metric-label">YEARS CROSS-INDUSTRY XP</div></div>
+  </div>
+</div>
+
+<!-- THREE PILLARS -->
+<section class="pillars-section" id="pillars">
+  <div class="container">
+    <p class="section-tag tag-blue fade-up">WHAT MAKES ME DIFFERENT</p>
+    <h2 class="section-title fade-up">Three Worlds. One Professional.</h2>
+    <p class="section-sub fade-up">Most consultants bring one dimension. I bring three — and they reinforce each other in ways that are rare in enterprise technology.</p>
+    <div class="pillars-grid fade-up">
+      <div class="pillar-card pillar-sap">
+        <div class="pillar-icon">⚙️</div>
+        <div class="pillar-title" style="color:var(--accent)">Implementation Consultant</div>
+        <div class="pillar-sub">SAP certified with full lifecycle delivery experience. I configure systems that work — and I bring the enterprise credibility of a 600+ user transformation to every engagement.</div>
+        <ul class="pillar-list">
+          <li class="blue">SAP S/4HANA Public Cloud Certified</li>
+          <li class="blue">SAP Activate Methodology</li>
+          <li class="blue">600+ user enterprise CRM migration</li>
+          <li class="blue">5+ full-cycle implementations led</li>
+          <li class="blue">99%+ data migration accuracy</li>
+        </ul>
+        <div class="pillar-connect" style="color:var(--accent)">Feeds into → structured problem-solving, analytical rigor, data precision</div>
+      </div>
+      <div class="pillar-card pillar-media">
+        <div class="pillar-icon">🎙️</div>
+        <div class="pillar-title" style="color:var(--gold)">Media Storyteller & Producer</div>
+        <div class="pillar-sub">From iHeart Media production to hosting "Deploy Ready" — I understand how to make complex ideas accessible, compelling, and worth listening to. Systems need champions. I'm one.</div>
+        <ul class="pillar-list">
+          <li class="gold">iHeart Media Podcast Producer</li>
+          <li class="gold">Deploy Ready — Host & Creator</li>
+          <li class="gold">Toastmasters public speaking trained</li>
+          <li class="gold">Enterprise training delivery (95% satisfaction)</li>
+          <li class="gold">Content achieving 1M+ views</li>
+        </ul>
+        <div class="pillar-connect" style="color:var(--gold)">Feeds into → stakeholder communication, user adoption, change management</div>
+      </div>
+      <div class="pillar-card pillar-data">
+        <div class="pillar-icon">📊</div>
+        <div class="pillar-title" style="color:var(--purple)">Emerging Data Professional</div>
+        <div class="pillar-sub">A Mathematics degree isn't decoration — it's how I think. Migrations, analytics, modeling, dashboards. I'm building toward data consulting because I believe the best insights live at the intersection of systems and stories.</div>
+        <ul class="pillar-list">
+          <li class="purple">BS Mathematics, Fort Valley State</li>
+          <li class="purple">SAP Analytics Cloud experience</li>
+          <li class="purple">SQL, Advanced Excel, data modeling</li>
+          <li class="purple">Reporting dashboards for enterprise ops</li>
+          <li class="purple">Actively developing BI/data skills</li>
+        </ul>
+        <div class="pillar-connect" style="color:var(--purple)">Feeds into → implementation insights, process optimization, data storytelling</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STORY TIMELINE -->
+<section class="story-section" id="story">
+  <div class="container">
+    <p class="section-tag tag-blue fade-up">MY JOURNEY</p>
+    <h2 class="section-title fade-up">One Continuous Thread</h2>
+    <p class="section-sub fade-up">Looking back, every chapter built toward the same destination — a professional who can implement enterprise systems, communicate their value, and extract their insights.</p>
+    <div class="timeline fade-up">
+      <div class="timeline-item">
+        <div class="tl-dot dot-blue"></div>
+        <div class="tl-year" style="color:var(--accent)">2005–2014 · OPERATIONS FOUNDATION</div>
+        <div class="tl-title">Building Operational Intuition</div>
+        <div class="tl-co">Jet Park Warehousing · K&G Warehouse · QuikTrip</div>
+        <div class="tl-desc">Before configuring a system, I learned how operations actually work — from ISPM-15 certified packing to warehouse safety to retail management. This floor-level perspective shapes how I design processes that real people will actually use.</div>
+        <div class="tl-tags"><span class="tag tag-b">Operations</span><span class="tag tag-b">Process Thinking</span><span class="tag tag-b">Safety & Compliance</span></div>
+      </div>
+      <div class="timeline-item">
+        <div class="tl-dot dot-blue"></div>
+        <div class="tl-year" style="color:var(--accent)">2014–2016 · ENTERPRISE TRANSFORMATION</div>
+        <div class="tl-title">Inside a $50M+ Enterprise CRM Migration</div>
+        <div class="tl-co">RentPath LLC (Apartment Guide) · Oracle → Salesforce · 600+ Users</div>
+        <div class="tl-desc">My enterprise education. I sat in the workshops, validated the data, led change management for 50+ billing users, and watched what separates implementations that succeed from those that stall — it's people, not software.</div>
+        <div class="tl-tags"><span class="tag tag-b">Enterprise Scale</span><span class="tag tag-b">UAT</span><span class="tag tag-b">Change Champion</span><span class="tag tag-b">Zero Downtime</span></div>
+      </div>
+      <div class="timeline-item">
+        <div class="tl-dot dot-gold"></div>
+        <div class="tl-year" style="color:var(--gold)">2016–2019 · ANALYTICS & COMMUNICATION</div>
+        <div class="tl-title">Data Consulting Meets Communication Mastery</div>
+        <div class="tl-co">Spendefy.com · Navex Global · Toastmasters</div>
+        <div class="tl-desc">Sharpened two parallel skills: analytical thinking (requirements, forecasting, competitive analysis) and communication (public speaking, cross-functional coordination). Both would prove essential in everything that followed.</div>
+        <div class="tl-tags"><span class="tag tag-b">Business Analysis</span><span class="tag tag-g">Public Speaking</span><span class="tag tag-b">Data Modeling</span></div>
+      </div>
+      <div class="timeline-item">
+        <div class="tl-dot dot-gold"></div>
+        <div class="tl-year" style="color:var(--gold)">2019–PRESENT · MEDIA + IMPLEMENTATION</div>
+        <div class="tl-title">Producer, Consultant, and System Architect</div>
+        <div class="tl-co">kNew Voices · JustEldredge / iHeart Media · Russell Innovation Center</div>
+        <div class="tl-desc">Led independent implementations while simultaneously producing podcast content that reached 1M+ views through iHeart Media. Built systems for media organizations — meaning I understood both the creative workflow AND the technical architecture needed to support it.</div>
+        <div class="tl-tags"><span class="tag tag-b">Full Lifecycle</span><span class="tag tag-g">iHeart Media</span><span class="tag tag-g">Podcast Production</span><span class="tag tag-b">Data Migration</span></div>
+      </div>
+      <div class="timeline-item">
+        <div class="tl-dot dot-gold"></div>
+        <div class="tl-year" style="color:var(--gold)">2023–PRESENT · DEPLOY READY PODCAST</div>
+        <div class="tl-title">Hosting "Deploy Ready" — Career Pivots & Digital Transformation</div>
+        <div class="tl-co">Founder & Host · Atlanta, GA</div>
+        <div class="tl-desc">Created and host Deploy Ready — a podcast exploring what it means to stay ready for career pivots, transformation, and reinvention in tech. My own journey IS the content. Where warehouse operations meets SAP consulting meets media storytelling.</div>
+        <div class="tl-tags"><span class="tag tag-g">Podcast Host</span><span class="tag tag-g">Storytelling</span><span class="tag tag-b">SAP Community</span><span class="tag tag-p">Personal Brand</span></div>
+      </div>
+      <div class="timeline-item">
+        <div class="tl-dot dot-blue"></div>
+        <div class="tl-year" style="color:var(--accent)">MAY 2025 · SAP CERTIFICATION</div>
+        <div class="tl-title">SAP Certified Associate — S/4HANA Public Cloud</div>
+        <div class="tl-co">Atlanta Tech Village · Certified in 6 Months</div>
+        <div class="tl-desc">Formalized everything. Years of implementation experience, media credibility, and analytical foundation now backed by industry's leading ERP certification. The platform for what comes next.</div>
+        <div class="tl-tags"><span class="tag tag-b">SAP Certified</span><span class="tag tag-b">S/4HANA</span><span class="tag tag-b">SAP Activate</span><span class="tag tag-gr">Milestone</span></div>
+      </div>
+      <div class="timeline-item">
+        <div class="tl-dot dot-purple"></div>
+        <div class="tl-year" style="color:var(--purple)">NEXT → DATA CONSULTING</div>
+        <div class="tl-title">The Destination: Data + Implementation + Storytelling</div>
+        <div class="tl-co">In Progress · Building Toward BI, Analytics & Data Engineering</div>
+        <div class="tl-desc">The endgame is clear: become the consultant who doesn't just implement systems — but extracts their intelligence, tells their story, and drives decisions from their data. Every step has been pointing here.</div>
+        <div class="tl-tags"><span class="tag tag-p">Data Analytics</span><span class="tag tag-p">SAP Analytics Cloud</span><span class="tag tag-p">BI Development</span><span class="tag tag-p">Data Storytelling</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MEDIA / PODCAST SECTION -->
+<section class="media-section" id="media">
+  <div class="container">
+    <p class="section-tag tag-gold fade-up">MEDIA & STORYTELLING</p>
+    <h2 class="section-title fade-up">The Voice Behind the Vision</h2>
+    <p class="section-sub fade-up">Most consultants present decks. I produce experiences. My media background isn't a detour — it's the differentiator that makes every training, workshop, and stakeholder session more effective.</p>
+    <div class="media-grid fade-up">
+      <div class="podcast-visual">
+        <div class="podcast-logo">🎙️</div>
+        <div class="podcast-name">Deploy Ready</div>
+        <div class="podcast-tagline">"Exploring what it means to stay ready for career pivots, digital transformation, and reinvention in tech and business."</div>
+        <div class="waveform">
+          <div class="wave-bar" style="height:40%"></div>
+          <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+          <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+          <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+          <div class="wave-bar"></div><div class="wave-bar"></div>
+        </div>
+        <div style="font-size:.8rem;color:var(--muted);margin-top:.5rem;">Host · Creator · Editor · Distributor</div>
+        <div style="margin-top:1.2rem;display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;">
+          <span class="tag tag-g">Career Pivots</span>
+          <span class="tag tag-g">Digital Transformation</span>
+          <span class="tag tag-g">SAP Community</span>
+          <span class="tag tag-g">Reinvention</span>
+        </div>
+      </div>
+      <div class="media-skills">
+        <div class="media-skill-card">
+          <div class="ms-title">🏭 iHeart Media Production Experience</div>
+          <div class="ms-text">Produced podcast content distributed through iHeart Media's enterprise platform — one of the world's largest audio networks. Configured production systems, managed multi-platform distribution, and supported content achieving 1M+ views.</div>
+          <div class="ms-badge">ENTERPRISE MEDIA EXPERIENCE</div>
+        </div>
+        <div class="media-skill-card">
+          <div class="ms-title">🎤 Public Speaking & Training Delivery</div>
+          <div class="ms-text">Toastmasters trained. 95% satisfaction across all user training programs delivered. Whether it's a change management workshop for 50 billing staff or an executive stakeholder presentation — I know how to hold a room.</div>
+          <div class="ms-badge">TOASTMASTERS CERTIFIED</div>
+        </div>
+        <div class="media-skill-card">
+          <div class="ms-title">📝 Storytelling as a Consulting Superpower</div>
+          <div class="ms-text">Fit-to-standard workshops, go-live presentations, post-implementation readouts — the consultants who succeed long-term are the ones who can narrate data, not just display it. That's the intersection I live in.</div>
+          <div class="ms-badge">DATA STORYTELLING</div>
+        </div>
+        <div class="media-skill-card">
+          <div class="ms-title">🔗 Why It All Connects</div>
+          <div class="ms-text">Systems without communication fail adoption. Data without narrative loses executives. My media background is the reason my implementations achieve 95% user adoption — because I don't just deploy, I inspire buy-in.</div>
+          <div class="ms-badge">THE DIFFERENTIATOR</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- IMPACT CHARTS -->
+<section class="charts-section" id="impact">
+  <div class="container">
+    <p class="section-tag tag-blue fade-up">DATA-DRIVEN RESULTS</p>
+    <h2 class="section-title fade-up">The Numbers Behind the Work</h2>
+    <p class="section-sub fade-up">Every phase of my career is measured by outcomes. Here's what the data actually shows.</p>
+    <div class="charts-grid fade-up">
+      <div class="chart-card cc-blue">
+        <div class="chart-title">Efficiency Gains Delivered</div>
+        <div class="chart-sub">Before vs. After across key process areas</div>
+        <div class="chart-wrap"><canvas id="barChart"></canvas></div>
+      </div>
+      <div class="chart-card cc-gold">
+        <div class="chart-title">Experience Mix: Three Worlds</div>
+        <div class="chart-sub">How my background breaks down across disciplines</div>
+        <div class="chart-wrap"><canvas id="doughnutChart"></canvas></div>
+      </div>
+      <div class="chart-card cc-blue">
+        <div class="chart-title">Implementation KPIs vs. Benchmark</div>
+        <div class="chart-sub">My delivery metrics vs. industry average</div>
+        <div class="chart-wrap"><canvas id="radarChart"></canvas></div>
+      </div>
+      <div class="chart-card cc-purple">
+        <div class="chart-title">Career Trajectory Over Time</div>
+        <div class="chart-sub">Skills compound — implementation + media + data</div>
+        <div class="chart-wrap"><canvas id="lineChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DATA ROADMAP -->
+<section class="data-section" id="roadmap">
+  <div class="container">
+    <p class="section-tag tag-purple fade-up">THE BIGGER PICTURE</p>
+    <h2 class="section-title fade-up">From Implementation to Data</h2>
+    <p class="section-sub fade-up">This isn't a pivot — it's a progression. Every implementation generates data. Every system tells a story. My path leads toward becoming the consultant who bridges all three: systems, data, and communication.</p>
+    <div class="roadmap-track fade-up">
+      <div class="roadmap-line"></div>
+      <div class="roadmap-steps">
+        <div class="rm-step">
+          <div class="rm-dot rm-active">⚙️</div>
+          <div class="rm-title t-blue">SAP Implementation</div>
+          <div class="rm-desc">Certified. Delivering. Building enterprise credibility and system depth.</div>
+          <div class="rm-status st-now">NOW</div>
+        </div>
+        <div class="rm-step">
+          <div class="rm-dot rm-next">📊</div>
+          <div class="rm-title t-gold">SAP Analytics & BI</div>
+          <div class="rm-desc">SAP Analytics Cloud, embedded reporting, data migration mastery → data consulting roles.</div>
+          <div class="rm-status st-next">NEXT</div>
+        </div>
+        <div class="rm-step">
+          <div class="rm-dot rm-future">🧮</div>
+          <div class="rm-title t-purple">Data Engineering</div>
+          <div class="rm-desc">SQL, Python, data pipelines — turning implementation experience into data architecture expertise.</div>
+          <div class="rm-status st-future">BUILDING TOWARD</div>
+        </div>
+        <div class="rm-step">
+          <div class="rm-dot rm-future">🎙️</div>
+          <div class="rm-title t-purple">Data Storytelling</div>
+          <div class="rm-desc">The endgame: the consultant who implements systems, extracts their intelligence, and communicates it compellingly.</div>
+          <div class="rm-status st-future">THE DESTINATION</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section class="skills-section" id="skills">
+  <div class="container">
+    <p class="section-tag tag-blue fade-up">CORE EXPERTISE</p>
+    <h2 class="section-title fade-up">Skills Across All Three Worlds</h2>
+    <div class="skills-grid fade-up">
+      <div class="skill-cat-card">
+        <div class="skill-cat-title" style="color:var(--accent)">⚙️ SAP & Implementation</div>
+        <div class="skill-bar"><div class="skill-name"><span>SAP Activate Methodology</span><span>Expert</span></div><div class="bar-bg"><div class="bar-fill bar-blue" data-w="92"></div></div></div>
+        <div class="skill-bar"><div class="skill-name"><span>Business Process Config</span><span>Advanced</span></div><div class="bar-bg"><div class="bar-fill bar-blue" data-w="85"></div></div></div>
+        <div class="skill-bar"><div class="skill-name"><span>Data Migration & MDM</span><span>Advanced</span></div><div class="bar-bg"><div class="bar-fill bar-blue" data-w="88"></div></div></div>
+        <div class="skill-bar"><div class="skill-name"><span>SAP Fiori & UX Config</span><span>Advanced</span></div><div class="bar-bg"><div class="bar-fill bar-blue" data-w="80"></div></div></div>
+        <div class="skill-bar"><div class="skill-name"><span>UAT & Change Mgmt</span><span>Expert</span></div><div class="bar-bg"><div class="bar-fill bar-blue" data-w="93"></div></div></div>
+      </div>
+      <div class="skill-cat-card">
+        <div class="skill-cat-title" style="color:var(--gold)">🎙️ Media & Communication</div>
+        <div class="skill-bar"><div class="skill-name"><span>Public Speaking / Training</span><span>Expert</span></div><div class="bar-bg"><div class="bar-fill bar-gold" data-w="92"></div></div></div>
+        <div class="skill-bar"><div class="skill-name"><span>Podcast Production</span><span>Expert</span></div><div class="bar-bg"><div class="bar-fill bar-gold" data-w="90"></div></div></div>
+        <div class="skill-bar"><div class="skill-name"><span>Stakeholder Communication</span><span>Expert</span></div><div class="bar-bg"><div class="bar-fill bar-gold" data-w="95"></div></div></div>
+        <div class="skill-bar"><div class="skill-name"><span>Content Strategy</span><span>Advanced</span></div><div class="bar-bg"><div class="bar-fill bar-gold" data-w="82"></div></div></div>
+        <div class="skill-bar"><div class="skill-name"><span>Executive Presentation</span><span>Advanced</span></div><div class="bar-bg"><div class="bar-fill bar-gold" data-w="83"></div></div></div>
+      </div>
+      <div class="skill-cat-card">
+        <div class="skill-cat-title" style="color:var(--purple)">📊 Data & Analytics</div>
+        <div class="skill-bar"><div class="skill-name"><span>SAP Analytics Cloud</span><span>Proficient</span></div><div class="bar-bg"><div class="bar-fill bar-purple" data-w="72"></div></div></div>
+        <div class="skill-bar"><div class="skill-name"><span>Excel (Advanced)</span><span>Expert</span></div><div class="bar-bg"><div class="bar-fill bar-purple" data-w="90"></div></div></div>
+        <div class="skill-bar"><div class="skill-name"><span>SQL</span><span>Intermediate</span></div><div class="bar-bg"><div class="bar-fill bar-purple" data-w="65"></div></div></div>
+        <div class="skill-bar"><div class="skill-name"><span>Dashboard Design</span><span>Proficient</span></div><div class="bar-bg"><div class="bar-fill bar-purple" data-w="74"></div></div></div>
+        <div class="skill-bar"><div class="skill-name"><span>Data Migration Validation</span><span>Advanced</span></div><div class="bar-bg"><div class="bar-fill bar-purple" data-w="88"></div></div></div>
+      </div>
+      <div class="skill-cat-card">
+        <div class="skill-cat-title" style="color:var(--green)">🚀 Consulting & Delivery</div>
+        <div class="skill-bar"><div class="skill-name"><span>Requirements Gathering</span><span>Expert</span></div><div class="bar-bg"><div class="bar-fill bar-green" data-w="95"></div></div></div>
+        <div class="skill-bar"><div class="skill-name"><span>Fit-to-Standard Workshops</span><span>Expert</span></div><div class="bar-bg"><div class="bar-fill bar-green" data-w="90"></div></div></div>
+        <div class="skill-bar"><div class="skill-name"><span>Agile Project Delivery</span><span>Advanced</span></div><div class="bar-bg"><div class="bar-fill bar-green" data-w="82"></div></div></div>
+        <div class="skill-bar"><div class="skill-name"><span>Training Development</span><span>Expert</span></div><div class="bar-bg"><div class="bar-fill bar-green" data-w="90"></div></div></div>
+        <div class="skill-bar"><div class="skill-name"><span>Post Go-Live Hypercare</span><span>Advanced</span></div><div class="bar-bg"><div class="bar-fill bar-green" data-w="86"></div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section class="projects-section" id="projects">
+  <div class="container">
+    <p class="section-tag tag-blue fade-up">FEATURED WORK</p>
+    <h2 class="section-title fade-up">Projects Across All Three Worlds</h2>
+    <div class="projects-grid fade-up">
+      <div class="project-card pc-sap">
+        <div class="proj-type pt-sap">⚙️ SAP / IMPLEMENTATION</div>
+        <div class="proj-icon">🏢</div>
+        <div class="proj-title">Enterprise CRM Transformation</div>
+        <div class="proj-scope">RentPath LLC · Oracle → Salesforce · 600+ Users · $50M+ Revenue</div>
+        <div class="proj-result pr-sap"><strong>ENTERPRISE IMPACT</strong>On-time, on-budget delivery. Zero disruption to $2M+ monthly billing. 95% adoption in 30 days.</div>
+        <div class="tl-tags"><span class="tag tag-b">Enterprise Scale</span><span class="tag tag-b">Change Champion</span><span class="tag tag-b">Zero Downtime</span></div>
+      </div>
+      <div class="project-card pc-media">
+        <div class="proj-type pt-media">🎙️ MEDIA / PRODUCTION</div>
+        <div class="proj-icon">📻</div>
+        <div class="proj-title">iHeart Media Podcast Production</div>
+        <div class="proj-scope">JustEldredge Media / iHeart Media · 2020–2024</div>
+        <div class="proj-result pr-media"><strong>MEDIA IMPACT</strong>Configured production systems and iHeart enterprise platform integration. Content reached 1M+ views. 100% uptime during live productions.</div>
+        <div class="tl-tags"><span class="tag tag-g">iHeart Media</span><span class="tag tag-g">1M+ Views</span><span class="tag tag-b">Systems Integration</span></div>
+      </div>
+      <div class="project-card pc-media">
+        <div class="proj-type pt-media">🎙️ MEDIA / PODCAST</div>
+        <div class="proj-icon">🎧</div>
+        <div class="proj-title">Deploy Ready — Podcast</div>
+        <div class="proj-scope">Founder & Host · 2023–Present · Atlanta, GA</div>
+        <div class="proj-result pr-media"><strong>PERSONAL BRAND</strong>Created and host a podcast on career pivots, digital transformation, and reinvention in tech. My story becomes content that builds the SAP community.</div>
+        <div class="tl-tags"><span class="tag tag-g">Host & Creator</span><span class="tag tag-g">SAP Community</span><span class="tag tag-g">Career Pivots</span></div>
+      </div>
+      <div class="project-card pc-sap">
+        <div class="proj-type pt-sap">⚙️ IMPLEMENTATION</div>
+        <div class="proj-icon">🏛️</div>
+        <div class="proj-title">Nonprofit Operations System</div>
+        <div class="proj-scope">Russell Innovation Center · CRM + Podcast Production Workflows</div>
+        <div class="proj-result pr-sap"><strong>DUAL EXPERTISE</strong>Deployed CRM and production systems for nonprofit — blending implementation methodology with media production knowledge. 99%+ data migration accuracy.</div>
+        <div class="tl-tags"><span class="tag tag-b">Full Lifecycle</span><span class="tag tag-g">Media Systems</span><span class="tag tag-b">99% Accuracy</span></div>
+      </div>
+      <div class="project-card pc-data">
+        <div class="proj-type pt-data">📊 DATA / ANALYTICS</div>
+        <div class="proj-icon">📈</div>
+        <div class="proj-title">Enterprise Reporting & Analytics Dashboards</div>
+        <div class="proj-scope">kNew Voices Clients · 2019–Present</div>
+        <div class="proj-result pr-data"><strong>DATA IN ACTION</strong>Built operational KPI dashboards and performance reporting across multiple client implementations. Data migration with 99%+ accuracy and 3+ years historical validation.</div>
+        <div class="tl-tags"><span class="tag tag-p">Dashboards</span><span class="tag tag-p">KPI Tracking</span><span class="tag tag-p">Data Migration</span></div>
+      </div>
+      <div class="project-card" style="border:1px dashed rgba(167,139,250,0.3);background:rgba(167,139,250,0.03);">
+        <div class="proj-type" style="color:var(--purple);">📊 WHAT'S NEXT</div>
+        <div class="proj-icon">🚀</div>
+        <div class="proj-title">SAP S/4HANA Cloud Implementation — Your Organization</div>
+        <div class="proj-scope">Available Now · Contract or Full-Time · Open to Travel</div>
+        <div class="proj-result pr-data"><strong>READY TO DELIVER</strong>Bringing SAP certification + media communication skills + data precision to your next transformation. I don't just implement — I champion adoption and build toward insights.</div>
+        <div class="tl-tags"><span class="tag tag-b">Immediate Availability</span><span class="tag tag-g">Atlanta, GA</span><span class="tag tag-p">Global Delivery</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- METHODOLOGY -->
+<section class="method-section" id="methodology">
+  <div class="container">
+    <p class="section-tag tag-blue fade-up">HOW I WORK</p>
+    <h2 class="section-title fade-up">SAP Activate — With a Storyteller's Touch</h2>
+    <p class="section-sub fade-up">I follow the proven framework — but at every phase, communication and data thinking shape how I engage stakeholders, document decisions, and drive adoption.</p>
+    <div class="phases-wrap fade-up">
+      <div class="phase-step"><div class="phase-num">01</div><div class="phase-icon">🔍</div><div class="phase-name">Discover</div><div class="phase-desc">Business case, system provisioning, stakeholder listening</div></div>
+      <div class="phase-step"><div class="phase-num">02</div><div class="phase-icon">📋</div><div class="phase-name">Prepare</div><div class="phase-desc">Team formation, governance, scope confirmation</div></div>
+      <div class="phase-step"><div class="phase-num">03</div><div class="phase-icon">🗺️</div><div class="phase-name">Explore</div><div class="phase-desc">Fit-to-standard workshops, process config, org structure</div></div>
+      <div class="phase-step"><div class="phase-num">04</div><div class="phase-icon">⚙️</div><div class="phase-name">Realize</div><div class="phase-desc">Build, integrations, provisioning, security</div></div>
+      <div class="phase-step"><div class="phase-num">05</div><div class="phase-icon">🚀</div><div class="phase-name">Deploy</div><div class="phase-desc">Data migration, UAT, cutover, go-live</div></div>
+      <div class="phase-step"><div class="phase-num">06</div><div class="phase-icon">🔄</div><div class="phase-name">Run</div><div class="phase-desc">Hypercare, optimization, continuous value</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact-section" id="contact">
+  <div class="container">
+    <p class="section-tag tag-blue fade-up">LET'S CONNECT</p>
+    <h2 class="section-title fade-up">Ready to Work Together?</h2>
+    <p class="section-sub fade-up">Whether you're planning an S/4HANA migration, building your data practice, or want a consultant who can communicate as well as they configure — let's talk.</p>
+    <div class="contact-grid fade-up">
+      <div>
+        <div class="contact-item"><div class="c-icon">📍</div><div class="c-text"><label>LOCATION</label><span>Atlanta, GA — Open to Travel</span></div></div>
+        <div class="contact-item"><div class="c-icon">📞</div><div class="c-text"><label>PHONE</label><span>(404) 491-9636</span></div></div>
+        <div class="contact-item"><div class="c-icon">✉️</div><div class="c-text"><label>EMAIL</label><span>keith.hagoodii@gmail.com</span></div></div>
+        <div class="contact-item"><div class="c-icon">💼</div><div class="c-text"><label>LINKEDIN</label><span>linkedin.com/in/khagood2</span></div></div>
+        <div class="contact-item"><div class="c-icon">🎙️</div><div class="c-text"><label>PODCAST</label><span>Deploy Ready</span></div></div>
+        <div style="background:rgba(0,102,204,0.1);border:1px solid rgba(0,102,204,0.3);border-radius:12px;padding:1.3rem;margin-top:1rem;">
+          <div style="font-size:.72rem;color:var(--accent);font-weight:700;margin-bottom:.3rem;">✦ VERIFIED CERTIFICATION</div>
+          <div style="font-weight:700;font-size:.95rem;margin-bottom:.2rem;">SAP Certified Associate — S/4HANA Public Cloud</div>
+          <div style="font-size:.78rem;color:var(--muted);">Certified May 2025 · Atlanta Tech Village</div>
+        </div>
+      </div>
+      <div class="value-card">
+        <div class="vc-title">What I Bring to Every Engagement</div>
+        <div class="vc-row"><span class="vc-check">✓</span><div class="vc-text"><strong>A Consultant Who Communicates</strong><span>Media background means your users actually adopt the systems I deploy — 95% adoption rate proves it</span></div></div>
+        <div class="vc-row"><span class="vc-check">✓</span><div class="vc-text"><strong>A Storyteller Who Configures</strong><span>I can run the workshop and present the results — no handoff gap between technical and communication</span></div></div>
+        <div class="vc-row"><span class="vc-check">✓</span><div class="vc-text"><strong>A Data Thinker from Day One</strong><span>Math degree + migration precision means I treat your data like the asset it is — not an afterthought</span></div></div>
+        <div class="vc-row"><span class="vc-check">✓</span><div class="vc-text"><strong>A Builder with a Long View</strong><span>I'm not here for a single project — I'm building toward being your implementation-to-insights partner</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 Keith D. Hagood II · SAP Implementation Consultant · Media Producer · Emerging Data Professional</p>
+  <p style="margin-top:.4rem;font-size:.75rem;color:#475569;">Atlanta, GA · Immediate Availability · Contract or Full-Time · Open to Travel</p>
+</footer>
+
+<script>
+// Counter animation
+const counters = [
+  {id:'c1',val:600,suf:'+',pre:''},
+  {id:'c2',val:95,suf:'%',pre:''},
+  {id:'c3',val:99,suf:'%',pre:''},
+  {id:'c4',val:50,suf:'+',pre:''},
+  {id:'c5',val:1,suf:'M+',pre:''},
+  {id:'c6',val:13,suf:'',pre:''},
+];
+let countersStarted = false;
+function startCounters() {
+  if(countersStarted) return; countersStarted = true;
+  counters.forEach(({id,val,suf,pre}) => {
+    const el = document.getElementById(id); if(!el) return;
+    let n=0; const step = val/90;
+    const t = setInterval(() => {
+      n = Math.min(n+step, val);
+      el.textContent = pre + Math.floor(n) + suf;
+      if(n>=val) clearInterval(t);
+    }, 18);
+  });
+}
+
+// Skill bars
+let barsAnimated = false;
+function animateBars() {
+  if(barsAnimated) return; barsAnimated = true;
+  document.querySelectorAll('.bar-fill').forEach(b => { b.style.width = (b.dataset.w||0)+'%'; });
+}
+
+// Intersection observer
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if(e.isIntersecting) {
+      e.target.classList.add('visible');
+      if(e.target.closest('.metrics-bar')) setTimeout(startCounters, 300);
+      if(e.target.closest('.skills-section')) setTimeout(animateBars, 300);
+    }
+  });
+}, {threshold:0.12});
+document.querySelectorAll('.fade-up').forEach(el => io.observe(el));
+
+// CHARTS
+const co = {responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#94a3b8',font:{size:10}}}}};
+
+// Bar - efficiency
+new Chart(document.getElementById('barChart'), {
+  type:'bar',
+  data:{
+    labels:['Onboarding Time','Quote Processing','Efficiency','Data Accuracy'],
+    datasets:[
+      {label:'Before',data:[100,100,100,85],backgroundColor:'rgba(148,163,184,0.2)',borderColor:'#475569',borderWidth:1,borderRadius:4},
+      {label:'After',data:[35,50,150,99.5],backgroundColor:'rgba(0,102,204,0.7)',borderColor:'#38bdf8',borderWidth:1,borderRadius:4}
+    ]
+  },
+  options:{...co,scales:{x:{ticks:{color:'#94a3b8',font:{size:9}},grid:{color:'rgba(255,255,255,0.05)'}},y:{ticks:{color:'#94a3b8',font:{size:9}},grid:{color:'rgba(255,255,255,0.05)'}}}}
+});
+
+// Doughnut - experience mix
+new Chart(document.getElementById('doughnutChart'), {
+  type:'doughnut',
+  data:{
+    labels:['SAP/Implementation','Media & Storytelling','Data & Analytics','Change Management','Business Analysis'],
+    datasets:[{
+      data:[35,25,20,12,8],
+      backgroundColor:['#0066cc','#f59e0b','#a78bfa','#22c55e','#38bdf8'],
+      borderColor:'#111827',borderWidth:3
+    }]
+  },
+  options:{...co,cutout:'62%'}
+});
+
+// Radar - KPIs
+new Chart(document.getElementById('radarChart'), {
+  type:'radar',
+  data:{
+    labels:['User Adoption','On-Time Delivery','Data Accuracy','User Satisfaction','Zero Downtime','Stakeholder Comm.'],
+    datasets:[
+      {label:'My Performance',data:[95,100,99,95,100,97],backgroundColor:'rgba(0,102,204,0.2)',borderColor:'#38bdf8',borderWidth:2,pointBackgroundColor:'#38bdf8',pointRadius:4},
+      {label:'Industry Avg',data:[70,75,85,75,70,72],backgroundColor:'rgba(148,163,184,0.08)',borderColor:'#475569',borderWidth:1.5,pointBackgroundColor:'#475569',pointRadius:3}
+    ]
+  },
+  options:{...co,scales:{r:{ticks:{color:'#94a3b8',font:{size:8},backdropColor:'transparent'},grid:{color:'rgba(255,255,255,0.07)'},pointLabels:{color:'#cbd5e1',font:{size:9}},min:50,max:100}}}
+});
+
+// Line - career trajectory
+new Chart(document.getElementById('lineChart'), {
+  type:'line',
+  data:{
+    labels:['2014','2016','2019','2020','2021','2022','2023','2024','2025'],
+    datasets:[
+      {label:'Implementation Depth',data:[30,40,55,65,72,78,80,85,95],borderColor:'#38bdf8',borderWidth:2,fill:false,tension:.4,pointRadius:3},
+      {label:'Media & Communication',data:[10,20,35,55,65,72,80,88,90],borderColor:'#f59e0b',borderWidth:2,fill:false,tension:.4,pointRadius:3},
+      {label:'Data & Analytics',data:[5,15,25,30,38,45,55,65,72],borderColor:'#a78bfa',borderWidth:2,fill:false,tension:.4,pointRadius:3}
+    ]
+  },
+  options:{...co,scales:{x:{ticks:{color:'#94a3b8',font:{size:9}},grid:{color:'rgba(255,255,255,0.05)'}},y:{ticks:{color:'#94a3b8',font:{size:9}},grid:{color:'rgba(255,255,255,0.05)'},min:0,max:100}}}
+});
+</script>
+</body>
+</html>
